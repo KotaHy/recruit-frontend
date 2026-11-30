@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/*
+ * デザイントークン。デザインガイドライン（[A01] カラー / [A02] テキスト）の値を Tailwind のテーマとして定義する。
+ * 例: bg-brand / text-black80 / text-title
+ */
+@theme {
+  /* フォント: すべて Noto Sans JP（next/font が --font-noto-sans-jp を定義） */
+  --font-sans: var(--font-noto-sans-jp), sans-serif;
+
+  /* ブランドカラー（light blue）と状態色 */
+  --color-brand: #4cb3f8;
+  --color-brand-hover: #3d8fc6;
+  --color-brand-pressed: #3279ab;
+  --color-brand-disabled: #d2ebfd;
+  --color-brand-strong: #32a8f8; /* 選択中メニューの文字色 */
+
+  /* テキスト / ボタン normal（black80 / black50 / black30）と状態色 */
+  --color-black80: #333;
+  --color-black50: #4d4d4d;
+  --color-black30: #b3b3b3;
+  --color-black30-hover: #999;
+  --color-black30-pressed: #808080;
+  --color-black20: #ccc;
+  --color-black10: #ebebeb;
+
+  /* 背景色 */
+  --color-surface: #f5f8fa; /* bg light blue1 (Light) */
+  --color-surface-dark: #c8e6fa; /* bg light blue1 (Dark) */
+  --color-divider: #f6f8fa; /* サイドバーの区切り線（Lv0/color/White） */
+  --color-logo: #1a1a1a;
+  --color-error: #e0245e;
+
+  /* 文字サイズ（Title / Body / caption / minimum） */
+  --text-title: 24px;
+  --text-body: 16px;
+  --text-caption: 12px;
+  --text-minimum: 10px;
+
+  /* スケルトンのシマー */
+  --animate-shimmer: shimmer 1.2s infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-white);
+    color: var(--color-black80);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}

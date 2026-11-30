@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { Noto_Sans_JP } from "next/font/google";
+import { Suspense } from "react";
+
+import { AppShell } from "@/components/layout/AppShell";
+import { SidebarContainer } from "@/features/sidebar/SidebarContainer";
+import { SidebarSkeleton } from "@/features/sidebar/SidebarSkeleton";
+import { SERVICE_NAME } from "@/lib/constants";
+
+import "./globals.css";
+
+const notoSansJp = Noto_Sans_JP({
+  variable: "--font-noto-sans-jp",
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: SERVICE_NAME,
+  description: "ページの作成・編集・削除ができるシンプルなドキュメントアプリ",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ja" className={notoSansJp.variable}>
+      <body>
+        <AppShell
+          sidebar={
+            // サイドバーはリクエストごとに最新を取得するため、Suspense でストリーミングする
+            <Suspense fallback={<SidebarSkeleton />}>
+              <SidebarContainer />
+            </Suspense>
+          }
+        >
+          {children}
+        </AppShell>
+      </body>
+    </html>
+  );
+}
