@@ -49,4 +49,4 @@ export const openPage = async (page: Page, path: string) => {
 };
 
 /** サイドバー（ページ一覧） */
-export const sidebar = (page: Page) => page.getByTestId("sidebar");
+export const sidebar = (page: Page) => page.getByRole("navigation", { name: "ページ一覧" });

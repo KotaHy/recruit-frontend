@@ -14,6 +14,7 @@ type Props = {
  */
 export const Icon = ({ name, size = 24, className }: Props) => (
   <span
+    aria-hidden
     className={cx("inline-block shrink-0 bg-current mask-contain mask-center mask-no-repeat", className)}
     style={{ width: size, height: size, maskImage: `url(/icons/${name}.svg)` }}
   />

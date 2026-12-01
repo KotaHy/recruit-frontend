@@ -57,7 +57,7 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
   };
 
   return (
-    <nav className={sidebarStyles.root} data-testid="sidebar">
+    <nav className={sidebarStyles.root} aria-label="ページ一覧">
       {contents.length > 0 ? (
         <ul className={sidebarStyles.list}>
           {contents.map((content) => (
@@ -76,7 +76,7 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
       )}
 
       {error && (
-        <p className="py-2 pr-5 pl-10 text-caption text-error" data-testid="sidebar-error">
+        <p className="py-2 pr-5 pl-10 text-caption text-error" role="alert">
           {error}
         </p>
       )}
@@ -108,6 +108,7 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
             key="edit"
             icon="edit"
             label="Edit"
+            aria-label="ページ一覧を編集"
             className="ml-auto"
             onClick={() => setIsEditing(true)}
           />

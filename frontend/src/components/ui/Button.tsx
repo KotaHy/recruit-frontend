@@ -17,7 +17,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
 };
 
 const BASE =
-  "inline-flex h-10 min-w-10 shrink-0 cursor-pointer flex-col items-center justify-center rounded border-2 transition-colors duration-150 disabled:cursor-not-allowed";
+  "inline-flex h-10 min-w-10 shrink-0 cursor-pointer flex-col items-center justify-center rounded border-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed";
 
 /**
  * ボタンのガイドライン（design-7-100_guideline_a03button）の 通常 / hover / pressed / disabled。

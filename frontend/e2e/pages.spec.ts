@@ -2,13 +2,12 @@ import type { Page } from "@playwright/test";
 
 import { expect, openPage, sidebar, test } from "./fixtures";
 
-/** タイトル・本文の編集フィールド。Edit / Save / Cancel ボタンは両方にあるため、フィールド内に限定して探す */
-const titleForm = (page: Page) => page.getByTestId("title-field");
-const bodyForm = (page: Page) => page.getByTestId("body-field");
-
-/** サイドバーで、指定したページの行にある削除ボタン */
-const deleteButtonOf = (page: Page, title: string) =>
-  sidebar(page).getByRole("listitem").filter({ hasText: title }).getByTestId("delete-button");
+/**
+ * 入力エラーの表示はフォーム内に限定して探す。
+ * Next.js がページ遷移の読み上げ用に role="alert" の要素を別途置くため、ページ全体から探すと複数見つかる。
+ */
+const titleForm = (page: Page) => page.getByRole("form", { name: "タイトル" });
+const bodyForm = (page: Page) => page.getByRole("form", { name: "本文" });
 
 const VALID_BODY = "E2E テスト用の本文です。十文字以上あります。";
 
@@ -33,7 +32,7 @@ test.describe("ページの一覧表示", () => {
     await expect(page).toHaveURL(new RegExp(`/contents/${created.id}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E 移動先");
     await expect(page.getByText(VALID_BODY)).toBeVisible();
-    await expect(sidebar(page).getByRole("link", { name: "E2E 移動先" })).toHaveAttribute("data-active");
+    await expect(sidebar(page).getByRole("link", { name: "E2E 移動先" })).toHaveAttribute("aria-current", "page");
   });
 
   test("存在しないページを開くと「ページが見つかりません」と表示される", async ({ page }) => {
@@ -48,12 +47,12 @@ test.describe("ページの作成", () => {
     const before = await api.list();
     await openPage(page, "/");
 
-    await sidebar(page).getByRole("button", { name: "Edit" }).click();
+    await sidebar(page).getByRole("button", { name: "ページ一覧を編集" }).click();
     await sidebar(page).getByRole("button", { name: "New page" }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("新しいページ");
     await expect(sidebar(page).getByRole("link")).toHaveCount(before.length + 1);
-    await expect(sidebar(page).getByRole("link", { name: "新しいページ" })).toHaveAttribute("data-active");
+    await expect(sidebar(page).getByRole("link", { name: "新しいページ" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByText("本文がありません。「Edit」から入力してください。")).toBeVisible();
 
     // API にも保存されている
@@ -66,9 +65,9 @@ test.describe("タイトルの編集", () => {
     const created = await api.create({ title: "E2E 編集前", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await titleForm(page).getByRole("button", { name: "Edit" }).click();
-    await titleForm(page).getByRole("textbox").fill("E2E 編集後");
-    await titleForm(page).getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "タイトルを編集" }).click();
+    await page.getByRole("textbox", { name: "タイトル" }).fill("E2E 編集後");
+    await page.getByRole("button", { name: "タイトルを保存" }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E 編集後");
     await expect(sidebar(page).getByRole("link", { name: "E2E 編集後" })).toBeVisible();
@@ -81,16 +80,16 @@ test.describe("タイトルの編集", () => {
     const created = await api.create({ title: "E2E バリデーション", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await titleForm(page).getByRole("button", { name: "Edit" }).click();
-    const input = titleForm(page).getByRole("textbox");
-    const save = titleForm(page).getByRole("button", { name: "Save" });
+    await page.getByRole("button", { name: "タイトルを編集" }).click();
+    const input = page.getByRole("textbox", { name: "タイトル" });
+    const save = page.getByRole("button", { name: "タイトルを保存" });
 
     await input.fill("");
-    await expect(titleForm(page).getByTestId("field-error")).toHaveText("タイトルを入力してください");
+    await expect(titleForm(page).getByRole("alert")).toHaveText("タイトルを入力してください");
     await expect(save).toBeDisabled();
 
     await input.fill("あ".repeat(51));
-    await expect(titleForm(page).getByTestId("field-error")).toHaveText("タイトルは50文字以内で入力してください");
+    await expect(titleForm(page).getByRole("alert")).toHaveText("タイトルは50文字以内で入力してください");
     await expect(page.getByText("51 / 50")).toBeVisible();
     await expect(save).toBeDisabled();
 
@@ -103,9 +102,9 @@ test.describe("タイトルの編集", () => {
     const created = await api.create({ title: "E2E キャンセル", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await titleForm(page).getByRole("button", { name: "Edit" }).click();
-    await titleForm(page).getByRole("textbox").fill("保存されないタイトル");
-    await titleForm(page).getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: "タイトルを編集" }).click();
+    await page.getByRole("textbox", { name: "タイトル" }).fill("保存されないタイトル");
+    await page.getByRole("button", { name: "タイトルの編集をキャンセル" }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E キャンセル");
     await page.reload();
@@ -118,11 +117,11 @@ test.describe("本文の編集", () => {
     const created = await api.create({ title: "E2E 本文編集", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await bodyForm(page).getByRole("button", { name: "Edit" }).click();
-    await bodyForm(page).getByRole("textbox").fill("一行目の本文です。\n二行目の本文です。");
-    await bodyForm(page).getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "本文を編集" }).click();
+    await page.getByRole("textbox", { name: "本文" }).fill("一行目の本文です。\n二行目の本文です。");
+    await page.getByRole("button", { name: "本文を保存" }).click();
 
-    await expect(bodyForm(page).getByRole("textbox")).toBeHidden();
+    await expect(page.getByRole("textbox", { name: "本文" })).toBeHidden();
     await expect(page.getByText("一行目の本文です。")).toBeVisible();
 
     await page.reload();
@@ -135,19 +134,19 @@ test.describe("本文の編集", () => {
     const created = await api.create({ title: "E2E 本文バリデーション", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await bodyForm(page).getByRole("button", { name: "Edit" }).click();
-    await bodyForm(page).getByRole("textbox").fill("123456789");
+    await page.getByRole("button", { name: "本文を編集" }).click();
+    await page.getByRole("textbox", { name: "本文" }).fill("123456789");
 
-    await expect(bodyForm(page).getByTestId("field-error")).toHaveText("本文は10文字以上で入力してください");
-    await expect(bodyForm(page).getByRole("button", { name: "Save" })).toBeDisabled();
+    await expect(bodyForm(page).getByRole("alert")).toHaveText("本文は10文字以上で入力してください");
+    await expect(page.getByRole("button", { name: "本文を保存" })).toBeDisabled();
   });
 
   test("Ctrl + Enter で保存できる", async ({ page, api }) => {
     const created = await api.create({ title: "E2E ショートカット", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await bodyForm(page).getByRole("button", { name: "Edit" }).click();
-    const textarea = bodyForm(page).getByRole("textbox");
+    await page.getByRole("button", { name: "本文を編集" }).click();
+    const textarea = page.getByRole("textbox", { name: "本文" });
     await textarea.fill("ショートカットで保存した本文です。");
     await textarea.press("Control+Enter");
 
@@ -161,11 +160,10 @@ test.describe("ページの削除", () => {
     const created = await api.create({ title: "E2E 削除キャンセル", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await sidebar(page).getByRole("button", { name: "Edit" }).click();
-    await deleteButtonOf(page, "E2E 削除キャンセル").click();
+    await sidebar(page).getByRole("button", { name: "ページ一覧を編集" }).click();
+    await sidebar(page).getByRole("button", { name: "「E2E 削除キャンセル」を削除" }).click();
 
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("ページを削除しますか？");
+    const dialog = page.getByRole("dialog", { name: "ページを削除しますか？" });
     await expect(dialog).toContainText("「E2E 削除キャンセル」を削除します。");
     await dialog.getByRole("button", { name: "Cancel" }).click();
 
@@ -178,8 +176,8 @@ test.describe("ページの削除", () => {
     const created = await api.create({ title: "E2E 削除対象", body: VALID_BODY });
     await openPage(page, `/contents/${created.id}`);
 
-    await sidebar(page).getByRole("button", { name: "Edit" }).click();
-    await deleteButtonOf(page, "E2E 削除対象").click();
+    await sidebar(page).getByRole("button", { name: "ページ一覧を編集" }).click();
+    await sidebar(page).getByRole("button", { name: "「E2E 削除対象」を削除" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
 
     await expect(sidebar(page).getByRole("link", { name: "E2E 削除対象" })).toBeHidden();
@@ -193,8 +191,8 @@ test.describe("ページの削除", () => {
     await api.create({ title: "E2E 別ページ", body: VALID_BODY });
     await openPage(page, `/contents/${current.id}`);
 
-    await sidebar(page).getByRole("button", { name: "Edit" }).click();
-    await deleteButtonOf(page, "E2E 別ページ").click();
+    await sidebar(page).getByRole("button", { name: "ページ一覧を編集" }).click();
+    await sidebar(page).getByRole("button", { name: "「E2E 別ページ」を削除" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
 
     await expect(sidebar(page).getByRole("link", { name: "E2E 別ページ" })).toBeHidden();

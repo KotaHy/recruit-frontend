@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { Button } from "./Button";
 
@@ -28,6 +28,7 @@ export const ConfirmDialog = ({
   onCancel,
 }: Props) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -40,13 +41,14 @@ export const ConfirmDialog = ({
     <dialog
       ref={dialogRef}
       className="m-auto w-[min(400px,calc(100vw-32px))] rounded-lg p-6 text-center text-black80 shadow-[0_8px_32px_rgb(0_0_0/0.16)] backdrop:bg-black/30"
+      aria-labelledby={titleId}
       onCancel={(event) => {
         // Esc キーでのクローズも親の状態経由で行い、表示状態を一元管理する
         event.preventDefault();
         if (!isPending) onCancel();
       }}
     >
-      <h2 className="mb-3 text-body font-bold">
+      <h2 id={titleId} className="mb-3 text-body font-bold">
         {title}
       </h2>
       {/* message 内の改行（\n）をそのまま改行として表示する */}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import { useId, type KeyboardEvent } from "react";
 
 import { displayTitle } from "@/lib/constants";
 import { cx } from "@/lib/cx";
@@ -20,6 +20,7 @@ type Props = {
 };
 
 export const EditableTitle = ({ title, saveAction }: Props) => {
+  const hintId = useId();
   const edit = useInlineEdit({ value: title ?? "", validate: validateTitle, save: saveAction });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -28,10 +29,11 @@ export const EditableTitle = ({ title, saveAction }: Props) => {
 
   return (
     <EditableField
-      testId="title-field"
+      aria-label="タイトル"
       onSubmit={edit.submit}
       actions={
         <EditActions
+          target="タイトル"
           isEditing={edit.isEditing}
           canSave={edit.canSave}
           isPending={edit.isPending}
@@ -52,11 +54,13 @@ export const EditableTitle = ({ title, saveAction }: Props) => {
             value={edit.draft}
             onChange={(event) => edit.changeDraft(event.target.value)}
             onKeyDown={handleKeyDown}
-            data-invalid={edit.error !== null ? "" : undefined}
+            aria-label="タイトル"
+            aria-invalid={edit.error !== null}
+            aria-describedby={hintId}
             readOnly={edit.isPending}
             autoFocus
           />
-          <FieldHint value={edit.draft} max={TITLE_MAX_LENGTH} error={edit.error} />
+          <FieldHint id={hintId} value={edit.draft} max={TITLE_MAX_LENGTH} error={edit.error} />
         </>
       ) : (
         <h1 className={cx(fieldStyles.titleText, "min-h-10 px-7.5 leading-10 wrap-anywhere max-md:px-4")}>

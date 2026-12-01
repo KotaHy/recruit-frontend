@@ -8,15 +8,14 @@ type Props = {
   actions: ReactNode;
   children: ReactNode;
   onSubmit: () => void;
-  /** テストで要素を探すための目印（data-testid） */
-  testId: string;
+  "aria-label": string;
 };
 
 /**
  * 「左: 内容 / 右: 操作ボタン（幅 90px）」の 2 カラムレイアウトを持つ編集可能フィールドの枠。
  * form 要素にすることで、Save ボタン (type=submit) とタイトル欄の Enter キーで送信できる。
  */
-export const EditableField = ({ grow = false, actions, children, onSubmit, testId }: Props) => {
+export const EditableField = ({ grow = false, actions, children, onSubmit, ...rest }: Props) => {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
@@ -34,7 +33,7 @@ export const EditableField = ({ grow = false, actions, children, onSubmit, testI
       )}
       onSubmit={handleSubmit}
       noValidate
-      data-testid={testId}
+      {...rest}
     >
       <div className="relative flex min-h-0 min-w-0 flex-col">{children}</div>
       <div

@@ -12,11 +12,13 @@ type Props = {
   children: ReactNode;
 };
 
+const SIDEBAR_ID = "app-sidebar";
+
 /** ハンバーガーアイコン。開いているときは上下の線を回転させて × にする */
 const MenuIcon = ({ isOpen }: { isOpen: boolean }) => {
   const line = "absolute left-0 h-0.5 w-full rounded-[1px] bg-black80 transition duration-200";
   return (
-    <span className="relative block h-4 w-5.5">
+    <span aria-hidden className="relative block h-4 w-5.5">
       <span className={cx(line, "top-0", isOpen && "translate-y-1.75 rotate-45")} />
       <span className={cx(line, "top-1.75", isOpen && "opacity-0")} />
       <span className={cx(line, "top-3.5", isOpen && "-translate-y-1.75 -rotate-45")} />
@@ -44,8 +46,10 @@ export const AppShell = ({ sidebar, children }: Props) => {
         <Logo />
         <button
           type="button"
-          className="inline-flex size-10 cursor-pointer items-center justify-center rounded"
-          data-testid="menu-button"
+          className="inline-flex size-10 cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-brand"
+          aria-label={isDrawerOpen ? "メニューを閉じる" : "メニューを開く"}
+          aria-expanded={isDrawerOpen}
+          aria-controls={SIDEBAR_ID}
           onClick={() => setIsDrawerOpen((open) => !open)}
         >
           <MenuIcon isOpen={isDrawerOpen} />
@@ -53,6 +57,7 @@ export const AppShell = ({ sidebar, children }: Props) => {
       </header>
 
       <aside
+        id={SIDEBAR_ID}
         onClick={handleSidebarClick}
         className={cx(
           "relative flex min-h-0 flex-col bg-white",
@@ -69,7 +74,7 @@ export const AppShell = ({ sidebar, children }: Props) => {
         {sidebar}
       </aside>
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-10 hidden bg-black/30 max-md:block" onClick={closeDrawer} />
+        <div className="fixed inset-0 z-10 hidden bg-black/30 max-md:block" onClick={closeDrawer} aria-hidden />
       )}
 
       <div className="flex min-h-0 min-w-0 flex-col px-10 pt-7.5 max-md:px-4 max-md:pt-4">
