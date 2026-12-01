@@ -49,7 +49,7 @@ export const EditableTitle = ({ title, saveAction }: Props) => {
               fieldStyles.input,
               fieldStyles.titleText,
               // 枠線 1px 分を差し引き、表示時のタイトルと文字位置を揃える
-              "h-10 rounded-lg bg-white px-7.25 leading-9.5 max-md:px-3",
+              "h-10 rounded-lg bg-white px-7.25 leading-9.5 max-md:px-3.75",
             )}
             value={edit.draft}
             onChange={(event) => edit.changeDraft(event.target.value)}
@@ -63,7 +63,7 @@ export const EditableTitle = ({ title, saveAction }: Props) => {
           <FieldHint id={hintId} value={edit.draft} max={TITLE_MAX_LENGTH} error={edit.error} />
         </>
       ) : (
-        <h1 className={cx(fieldStyles.titleText, "min-h-10 px-7.5 leading-10 wrap-anywhere max-md:px-0")}>
+        <h1 className={cx(fieldStyles.titleText, "min-h-10 px-7.5 leading-10 wrap-anywhere max-md:px-4")}>
           {displayTitle(title)}
         </h1>
       )}
