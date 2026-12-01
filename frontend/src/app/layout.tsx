@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { SidebarContainer } from "@/features/sidebar/SidebarContainer";
+import { SidebarErrorBoundary } from "@/features/sidebar/SidebarErrorBoundary";
 import { SidebarSkeleton } from "@/features/sidebar/SidebarSkeleton";
 import { SERVICE_NAME } from "@/lib/constants";
 
@@ -27,10 +28,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <AppShell
           sidebar={
-            // サイドバーはリクエストごとに最新を取得するため、Suspense でストリーミングする
-            <Suspense fallback={<SidebarSkeleton />}>
-              <SidebarContainer />
-            </Suspense>
+            // サイドバーはリクエストごとに最新を取得するため、Suspense でストリーミングする。
+            // 取得に失敗しても画面全体が壊れないよう、エラー境界で囲む
+            <SidebarErrorBoundary>
+              <Suspense fallback={<SidebarSkeleton />}>
+                <SidebarContainer />
+              </Suspense>
+            </SidebarErrorBoundary>
           }
         >
           {children}
