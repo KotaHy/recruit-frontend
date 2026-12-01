@@ -120,7 +120,7 @@ frontend/src/
 ### 2-3. データの流れ
 
 ```
-[Server Component]  layout.tsx / contents/[id]/page.tsx
+[Server Component]  SidebarContainer / contents/[id]/page.tsx
       │  lib/api（fetch, server-only）でバックエンドから取得
       ▼
 [Client Component]  Sidebar / EditableTitle / EditableBody
@@ -175,6 +175,16 @@ frontend/src/
 
 - **サイドバーの Done ボタンの色**: 画面デザイン（`design-2-02_menu_edit`）は塗りの青、ボタンのガイドライン（`design-7-100_guideline_a03button`）は枠線の青で異なっていたため、ガイドラインを正として枠線の青で実装
 - **ロゴ「ServiceName」のフォント**: デザイン仕様では Gotham Bold が指定されていましたが、課題文の「フォントはすべて Noto Sans JP」を正として Noto Sans JP で実装
+
+### 2-6. 技術選定
+
+| 技術 | 選定理由 |
+| --- | --- |
+| **Next.js 16（App Router）** | 直近の業務での利用経験があり、慣れているため |
+| **TypeScript** | 直近の業務での利用経験があり、慣れているため|
+| **Tailwind CSS v4** | 直近の業務での利用経験があり、慣れているため |
+| **Vitest + Testing Library** | Next.js 公式ドキュメントのテストの手引きで紹介されているツールのため |
+| **Playwright** | 同上 |
 
 ---
 
