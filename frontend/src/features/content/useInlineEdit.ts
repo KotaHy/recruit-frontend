@@ -43,15 +43,14 @@ export const useInlineEdit = ({ value, validate, save }: Options) => {
       setIsEditing(false);
       return;
     }
+    // 保存中は isPending が true になり、ボタンや入力欄を操作できないようにする
     startTransition(async () => {
       const result = await save(draft);
-      startTransition(() => {
-        if (result.ok) {
-          setIsEditing(false);
-        } else {
-          setSubmitError(result.error);
-        }
-      });
+      if (result.ok) {
+        setIsEditing(false);
+      } else {
+        setSubmitError(result.error);
+      }
     });
   };
 
@@ -72,5 +71,3 @@ export const useInlineEdit = ({ value, validate, save }: Options) => {
     changeDraft,
   };
 };
-
-export type InlineEditState = ReturnType<typeof useInlineEdit>;

@@ -8,7 +8,8 @@ export type ButtonVariant = "primary" | "secondary" | "normal";
 export type ButtonSize = "wide" | "compact";
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-  icon: IconName;
+  /** 省略した場合は文字だけのボタンになる（支給アイコンに合うものがない場合） */
+  icon?: IconName;
   label: string;
   /** primary: 塗り(青) / secondary: 枠線(青) / normal: 塗り(グレー) */
   variant?: ButtonVariant;
@@ -49,7 +50,8 @@ export const Button = ({
   ...rest
 }: Props) => (
   <button type={type} className={cx(BASE, VARIANTS[variant], SIZES[size], className)} {...rest}>
-    <Icon name={icon} />
-    <span className="text-minimum leading-[1.2] font-bold">{label}</span>
+    {icon && <Icon name={icon} />}
+    {/* アイコンがない場合は、ボタンの高さに合わせて文字を大きくする */}
+    <span className={cx("leading-[1.2] font-bold", icon ? "text-minimum" : "text-caption")}>{label}</span>
   </button>
 );
