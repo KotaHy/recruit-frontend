@@ -97,6 +97,8 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
               key="done"
               icon="done"
               label="Done"
+              // 画面デザイン（02_menu_edit）は塗りの青だが、採用担当の回答に従いボタンのガイドライン [A03]（枠線の青）を正とする
+              variant="secondary"
               onClick={() => setIsEditing(false)}
               disabled={isPending}
             />
