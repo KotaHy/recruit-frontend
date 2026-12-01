@@ -105,7 +105,7 @@ frontend/src/
 │   ├── ui/                   # Button, IconButton, Icon, ConfirmDialog
 │   └── layout/               # AppShell, Logo, Footer, Panel
 ├── features/                 # 機能単位のコンポーネント
-│   ├── sidebar/              # SidebarContainer(Server) → Sidebar(Client) → SidebarItem（+ styles.ts）
+│   ├── sidebar/              # SidebarContainer(Server) → Sidebar(Client) → SidebarItem（+ SidebarErrorBoundary, SidebarSkeleton, styles.ts）
 │   └── content/              # ContentView → EditableTitle / EditableBody（+ useInlineEdit, styles.ts）
 ├── lib/                      # UI 以外のロジック
 │   ├── api/                  # バックエンド API クライアント（server-only）
