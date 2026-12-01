@@ -17,10 +17,10 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
 };
 
 const BASE =
-  "inline-flex h-10 min-w-10 shrink-0 cursor-pointer flex-col items-center justify-center rounded border-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed";
+  "inline-flex h-10 min-w-10 shrink-0 cursor-pointer flex-col items-center justify-center rounded border-2 transition-colors duration-150 disabled:cursor-not-allowed";
 
 /**
- * デザインガイドライン [A03] の 通常 / hover / pressed / disabled。
+ * ボタンのガイドライン（design-7-100_guideline_a03button）の 通常 / hover / pressed / disabled。
  * Tailwind は同じプロパティのクラスを className の順序で上書きできないため、
  * 枠線色は BASE に置かず各バリアントで必ず 1 つだけ指定する。
  */
@@ -38,7 +38,7 @@ const SIZES: Record<ButtonSize, string> = {
   compact: "w-10",
 };
 
-/** デザインガイドライン [A03] に沿った「アイコン + ラベル」ボタン */
+/** ボタンのガイドライン（design-7-100_guideline_a03button）に沿った「アイコン + ラベル」ボタン */
 export const Button = ({
   icon,
   label,

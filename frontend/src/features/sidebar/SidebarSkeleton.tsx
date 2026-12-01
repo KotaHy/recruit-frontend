@@ -3,7 +3,7 @@ import { sidebarStyles } from "./styles";
 const SKELETON_ROWS = 6;
 
 export const SidebarSkeleton = () => (
-  <div className={sidebarStyles.root} aria-busy="true" aria-label="ページ一覧を読み込み中">
+  <div className={sidebarStyles.root}>
     <ul className={sidebarStyles.list}>
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
         <li

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * デザイントークン。デザインガイドライン（[A01] カラー / [A02] テキスト）の値を Tailwind のテーマとして定義する。
+ * デザイントークン。カラー・テキストのガイドライン（design-5-100_guideline_-a01color / design-6-100_guideline_-a02text）の値を Tailwind のテーマとして定義する。
  * 例: bg-brand / text-black80 / text-title
  */
 @theme {

@@ -14,19 +14,19 @@ describe("EditableTitle", () => {
   it("初期表示ではタイトルと Edit ボタンを表示する", () => {
     setup();
     expect(screen.getByRole("heading", { name: "坊ちゃん" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "タイトルを編集" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 
   it("Edit で入力欄に切り替わり、Save で保存処理が呼ばれて表示に戻る", async () => {
     const { user, saveAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "タイトルを編集" }));
-    const input = screen.getByRole("textbox", { name: "タイトル" });
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const input = screen.getByRole("textbox");
     expect(input).toHaveValue("坊ちゃん");
 
     await user.clear(input);
     await user.type(input, "吾輩は猫である");
-    await user.click(screen.getByRole("button", { name: "タイトルを保存" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(saveAction).toHaveBeenCalledWith("吾輩は猫である");
     await waitFor(() => expect(screen.queryByRole("textbox")).not.toBeInTheDocument());
@@ -35,8 +35,8 @@ describe("EditableTitle", () => {
   it("Enter キーで保存できる", async () => {
     const { user, saveAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "タイトルを編集" }));
-    await user.type(screen.getByRole("textbox", { name: "タイトル" }), "！{Enter}");
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.type(screen.getByRole("textbox"), "！{Enter}");
 
     expect(saveAction).toHaveBeenCalledWith("坊ちゃん！");
   });
@@ -44,32 +44,32 @@ describe("EditableTitle", () => {
   it("空にするとエラーを表示し、Save を押せない", async () => {
     const { user, saveAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "タイトルを編集" }));
-    await user.clear(screen.getByRole("textbox", { name: "タイトル" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.clear(screen.getByRole("textbox"));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("タイトルを入力してください");
-    expect(screen.getByRole("button", { name: "タイトルを保存" })).toBeDisabled();
+    expect(screen.getByTestId("field-error")).toHaveTextContent("タイトルを入力してください");
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     expect(saveAction).not.toHaveBeenCalled();
   });
 
   it("50 文字を超えるとエラーを表示する", async () => {
     const { user } = setup();
 
-    await user.click(screen.getByRole("button", { name: "タイトルを編集" }));
-    const input = screen.getByRole("textbox", { name: "タイトル" });
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const input = screen.getByRole("textbox");
     await user.clear(input);
     await user.type(input, "a".repeat(51));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("タイトルは50文字以内で入力してください");
+    expect(screen.getByTestId("field-error")).toHaveTextContent("タイトルは50文字以内で入力してください");
     expect(screen.getByText("51 / 50")).toBeInTheDocument();
   });
 
   it("Cancel で入力内容を破棄して元のタイトルに戻る", async () => {
     const { user, saveAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "タイトルを編集" }));
-    await user.type(screen.getByRole("textbox", { name: "タイトル" }), "変更");
-    await user.click(screen.getByRole("button", { name: "タイトルの編集をキャンセル" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.type(screen.getByRole("textbox"), "変更");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(screen.getByRole("heading", { name: "坊ちゃん" })).toBeInTheDocument();
     expect(saveAction).not.toHaveBeenCalled();
@@ -78,8 +78,8 @@ describe("EditableTitle", () => {
   it("変更がなければ保存処理を呼ばずに編集を終える", async () => {
     const { user, saveAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "タイトルを編集" }));
-    await user.click(screen.getByRole("button", { name: "タイトルを保存" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(saveAction).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "坊ちゃん" })).toBeInTheDocument();
@@ -88,11 +88,11 @@ describe("EditableTitle", () => {
   it("保存に失敗した場合はエラーを表示し、編集状態を維持する", async () => {
     const { user } = setup(vi.fn().mockResolvedValue({ ok: false, error: "タイトルの保存に失敗しました" }));
 
-    await user.click(screen.getByRole("button", { name: "タイトルを編集" }));
-    await user.type(screen.getByRole("textbox", { name: "タイトル" }), "!");
-    await user.click(screen.getByRole("button", { name: "タイトルを保存" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.type(screen.getByRole("textbox"), "!");
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("タイトルの保存に失敗しました");
-    expect(screen.getByRole("textbox", { name: "タイトル" })).toHaveValue("坊ちゃん!");
+    expect(await screen.findByTestId("field-error")).toHaveTextContent("タイトルの保存に失敗しました");
+    expect(screen.getByRole("textbox")).toHaveValue("坊ちゃん!");
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 
 import { cx } from "@/lib/cx";
 import type { ActionResult } from "@/lib/types";
@@ -19,7 +19,6 @@ type Props = {
 };
 
 export const EditableBody = ({ body, saveAction }: Props) => {
-  const hintId = useId();
   const edit = useInlineEdit({ value: body ?? "", validate: validateBody, save: saveAction });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -34,11 +33,10 @@ export const EditableBody = ({ body, saveAction }: Props) => {
   return (
     <EditableField
       grow
-      aria-label="本文"
+      testId="body-field"
       onSubmit={edit.submit}
       actions={
         <EditActions
-          target="本文"
           isEditing={edit.isEditing}
           canSave={edit.canSave}
           isPending={edit.isPending}
@@ -49,11 +47,11 @@ export const EditableBody = ({ body, saveAction }: Props) => {
     >
       {edit.isEditing ? (
         <>
-          {/* 枠線・フォーカスリング・エラー色はボックス側に付け、上部のボタン表示エリアも含めて囲む */}
+          {/* 枠線・エラー色はボックス側に付け、上部のボタン表示エリアも含めて囲む */}
           <div
             className={cx(
               fieldStyles.bodyBox,
-              "border border-brand has-focus-visible:ring-3 has-focus-visible:ring-surface-dark has-aria-invalid:border-error",
+              "border border-brand has-data-invalid:border-error",
               // 枠線 1px と合わせて、表示時と同じ 56px をボタンの表示エリアにする
               "max-md:pt-13.75",
             )}
@@ -68,14 +66,12 @@ export const EditableBody = ({ body, saveAction }: Props) => {
               value={edit.draft}
               onChange={(event) => edit.changeDraft(event.target.value)}
               onKeyDown={handleKeyDown}
-              aria-label="本文"
-              aria-invalid={edit.error !== null}
-              aria-describedby={hintId}
+              data-invalid={edit.error !== null ? "" : undefined}
               readOnly={edit.isPending}
               autoFocus
             />
           </div>
-          <FieldHint id={hintId} value={edit.draft} max={BODY_MAX_LENGTH} error={edit.error} />
+          <FieldHint value={edit.draft} max={BODY_MAX_LENGTH} error={edit.error} />
         </>
       ) : (
         // モバイルはボックス上部 56px をボタンの表示エリアにし、本文はその下でスクロールさせる

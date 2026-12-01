@@ -17,13 +17,13 @@ describe("EditableBody", () => {
     const saveAction = vi.fn();
     render(<EditableBody body={BODY} saveAction={saveAction} />);
 
-    await user.click(screen.getByRole("button", { name: "本文を編集" }));
-    const textarea = screen.getByRole("textbox", { name: "本文" });
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const textarea = screen.getByRole("textbox");
     await user.clear(textarea);
     await user.type(textarea, "短い本文");
 
-    expect(screen.getByRole("alert")).toHaveTextContent("本文は10文字以上で入力してください");
-    expect(screen.getByRole("button", { name: "本文を保存" })).toBeDisabled();
+    expect(screen.getByTestId("field-error")).toHaveTextContent("本文は10文字以上で入力してください");
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   it("Enter は改行として扱い、Ctrl + Enter で保存する", async () => {
@@ -31,8 +31,8 @@ describe("EditableBody", () => {
     const saveAction = vi.fn().mockResolvedValue({ ok: true, data: undefined });
     render(<EditableBody body={BODY} saveAction={saveAction} />);
 
-    await user.click(screen.getByRole("button", { name: "本文を編集" }));
-    const textarea = screen.getByRole("textbox", { name: "本文" });
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const textarea = screen.getByRole("textbox");
     await user.type(textarea, "{Enter}二行目");
     expect(saveAction).not.toHaveBeenCalled();
 
@@ -44,8 +44,8 @@ describe("EditableBody", () => {
     const user = userEvent.setup();
     render(<EditableBody body={BODY} saveAction={vi.fn()} />);
 
-    await user.click(screen.getByRole("button", { name: "本文を編集" }));
-    await user.type(screen.getByRole("textbox", { name: "本文" }), "追記{Escape}");
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.type(screen.getByRole("textbox"), "追記{Escape}");
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText(BODY)).toBeInTheDocument();

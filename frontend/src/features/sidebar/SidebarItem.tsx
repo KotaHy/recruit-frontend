@@ -26,8 +26,8 @@ export const SidebarItem = ({ content, isActive, isEditing, isDisabled, onDelete
     >
       <Link
         href={routes.content(content.id)}
-        className="min-w-0 flex-1 truncate rounded px-2.5 leading-11 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
-        aria-current={isActive ? "page" : undefined}
+        className="min-w-0 flex-1 truncate rounded px-2.5 leading-11"
+        data-active={isActive || undefined}
         title={title}
       >
         {title}
@@ -35,7 +35,7 @@ export const SidebarItem = ({ content, isActive, isEditing, isDisabled, onDelete
       {isEditing && (
         <IconButton
           icon="delete"
-          aria-label={`「${title}」を削除`}
+          data-testid="delete-button"
           disabled={isDisabled}
           onClick={() => onDelete(content)}
         />

@@ -57,7 +57,7 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
   };
 
   return (
-    <nav className={sidebarStyles.root} aria-label="ページ一覧">
+    <nav className={sidebarStyles.root} data-testid="sidebar">
       {contents.length > 0 ? (
         <ul className={sidebarStyles.list}>
           {contents.map((content) => (
@@ -76,7 +76,7 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
       )}
 
       {error && (
-        <p className="py-2 pr-5 pl-10 text-caption text-error" role="alert">
+        <p className="py-2 pr-5 pl-10 text-caption text-error" data-testid="sidebar-error">
           {error}
         </p>
       )}
@@ -97,7 +97,7 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
               key="done"
               icon="done"
               label="Done"
-              // 画面デザイン（02_menu_edit）は塗りの青だが、採用担当の回答に従いボタンのガイドライン [A03]（枠線の青）を正とする
+              // 画面デザイン（design-2-02_menu_edit）は塗りの青だが、採用担当の回答に従いボタンのガイドライン（design-7-100_guideline_a03button）の枠線の青を正とする
               variant="secondary"
               onClick={() => setIsEditing(false)}
               disabled={isPending}
@@ -108,7 +108,6 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
             key="edit"
             icon="edit"
             label="Edit"
-            aria-label="ページ一覧を編集"
             className="ml-auto"
             onClick={() => setIsEditing(true)}
           />

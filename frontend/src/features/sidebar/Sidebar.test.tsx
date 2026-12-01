@@ -29,6 +29,13 @@ const setup = ({
   return { user, createAction, deleteAction };
 };
 
+/** 指定したページの行にある削除ボタン */
+const deleteButtonOf = (title: string) => {
+  const item = screen.getByRole("link", { name: title }).closest("li");
+  if (!item) throw new Error(`${title} の行が見つかりません`);
+  return within(item).getByTestId("delete-button");
+};
+
 describe("Sidebar", () => {
   beforeEach(() => {
     push.mockClear();
@@ -40,27 +47,28 @@ describe("Sidebar", () => {
 
     const links = screen.getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(["こころ", "坊ちゃん", "無題のページ"]);
-    expect(screen.getByRole("link", { name: "坊ちゃん" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "坊ちゃん" })).toHaveAttribute("data-active");
+    expect(screen.getByRole("link", { name: "こころ" })).not.toHaveAttribute("data-active");
     expect(screen.getByRole("link", { name: "こころ" })).toHaveAttribute("href", "/contents/1");
   });
 
   it("Edit で編集モードになり、削除ボタンと New page / Done ボタンを表示する", async () => {
     const { user } = setup();
-    expect(screen.queryByRole("button", { name: /を削除$/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("delete-button")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "ページ一覧を編集" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
 
-    expect(screen.getAllByRole("button", { name: /を削除$/ })).toHaveLength(3);
+    expect(screen.getAllByTestId("delete-button")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "New page" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Done" }));
-    expect(screen.queryByRole("button", { name: /を削除$/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("delete-button")).not.toBeInTheDocument();
   });
 
   it("New page でページを作成し、作成したページへ遷移する", async () => {
     const { user, createAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "ページ一覧を編集" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     await user.click(screen.getByRole("button", { name: "New page" }));
 
     expect(createAction).toHaveBeenCalledTimes(1);
@@ -70,16 +78,17 @@ describe("Sidebar", () => {
   it("削除は確認ダイアログで承認したときだけ実行する", async () => {
     const { user, deleteAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "ページ一覧を編集" }));
-    await user.click(screen.getByRole("button", { name: "「こころ」を削除" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.click(deleteButtonOf("こころ"));
 
-    const dialog = screen.getByRole("dialog", { name: "ページを削除しますか？" });
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("ページを削除しますか？");
     expect(dialog).toHaveTextContent("「こころ」を削除します");
 
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(deleteAction).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "「こころ」を削除" }));
+    await user.click(deleteButtonOf("こころ"));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(deleteAction).toHaveBeenCalledWith(1));
@@ -90,8 +99,8 @@ describe("Sidebar", () => {
   it("表示中のページを削除した場合はトップへ遷移する", async () => {
     const { user, deleteAction } = setup();
 
-    await user.click(screen.getByRole("button", { name: "ページ一覧を編集" }));
-    await user.click(screen.getByRole("button", { name: "「坊ちゃん」を削除" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.click(deleteButtonOf("坊ちゃん"));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(deleteAction).toHaveBeenCalledWith(2));
@@ -103,10 +112,10 @@ describe("Sidebar", () => {
       createAction: vi.fn().mockResolvedValue({ ok: false, error: "ページの作成に失敗しました" }),
     });
 
-    await user.click(screen.getByRole("button", { name: "ページ一覧を編集" }));
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     await user.click(screen.getByRole("button", { name: "New page" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("ページの作成に失敗しました");
+    expect(await screen.findByTestId("sidebar-error")).toHaveTextContent("ページの作成に失敗しました");
     expect(push).not.toHaveBeenCalled();
   });
 });

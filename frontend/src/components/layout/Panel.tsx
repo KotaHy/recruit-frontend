@@ -15,7 +15,7 @@ export const Panel = ({ className, ...rest }: ComponentProps<"div">) => (
 
 /** データ取得中に表示するパネル（loading.tsx 用） */
 export const PanelSkeleton = () => (
-  <Panel aria-busy="true" aria-label="読み込み中">
+  <Panel>
     <div className="h-10 w-2/5 rounded-lg bg-black10" />
     <div className="mr-27.5 flex-1 rounded-lg bg-white max-md:mr-0" />
   </Panel>

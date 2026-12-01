@@ -13,10 +13,9 @@ export const fieldStyles = {
   bodyBox: "flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-white",
   /** 本文ボックス内のスクロール領域（表示・入力共通）。余白は各要素で指定する */
   bodyScroll: "min-h-0 flex-1 overflow-y-auto",
-  /** 入力欄（タイトル / 本文）共通の枠 */
+  /** タイトルの入力欄の枠 */
   input: [
     "w-full border border-brand outline-none",
-    "focus-visible:ring-3 focus-visible:ring-surface-dark",
-    "aria-invalid:border-error read-only:text-black50",
+    "data-invalid:border-error read-only:text-black50",
   ].join(" "),
 } as const;
