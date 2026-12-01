@@ -49,32 +49,45 @@ export const EditableBody = ({ body, saveAction }: Props) => {
     >
       {edit.isEditing ? (
         <>
-          <textarea
+          {/* 枠線・フォーカスリング・エラー色はボックス側に付け、上部のボタン表示エリアも含めて囲む */}
+          <div
             className={cx(
-              fieldStyles.input,
               fieldStyles.bodyBox,
-              // 枠線 1px 分を差し引き、表示時の本文と文字位置を揃える
-              "resize-none px-7.25 pt-6.25 pb-7.25 leading-6 max-md:p-3.75",
+              "border border-brand has-focus-visible:ring-3 has-focus-visible:ring-surface-dark has-aria-invalid:border-error",
+              // 枠線 1px と合わせて、表示時と同じ 56px をボタンの表示エリアにする
+              "max-md:pt-13.75",
             )}
-            value={edit.draft}
-            onChange={(event) => edit.changeDraft(event.target.value)}
-            onKeyDown={handleKeyDown}
-            aria-label="本文"
-            aria-invalid={edit.error !== null}
-            aria-describedby={hintId}
-            readOnly={edit.isPending}
-            autoFocus
-          />
+          >
+            <textarea
+              className={cx(
+                fieldStyles.bodyScroll,
+                "resize-none bg-transparent outline-none read-only:text-black50",
+                // 枠線 1px 分を差し引き、表示時の本文と文字位置を揃える
+                "px-7.25 pt-6.25 pb-7.25 leading-6 max-md:px-3.75 max-md:pt-0 max-md:pb-3.75",
+              )}
+              value={edit.draft}
+              onChange={(event) => edit.changeDraft(event.target.value)}
+              onKeyDown={handleKeyDown}
+              aria-label="本文"
+              aria-invalid={edit.error !== null}
+              aria-describedby={hintId}
+              readOnly={edit.isPending}
+              autoFocus
+            />
+          </div>
           <FieldHint id={hintId} value={edit.draft} max={BODY_MAX_LENGTH} error={edit.error} />
         </>
       ) : (
-        // 上余白はデザインのテキスト枠位置（ボックス上端 +26px、行間込みで文字の上端が +30px）に合わせる
-        <div className={cx(fieldStyles.bodyBox, "px-7.5 pt-6.5 pb-7.5 max-md:p-4")}>
-          {body ? (
-            <p className="whitespace-pre-wrap wrap-anywhere">{body}</p>
-          ) : (
-            <p className="text-black30">本文がありません。「Edit」から入力してください。</p>
-          )}
+        // モバイルはボックス上部 56px をボタンの表示エリアにし、本文はその下でスクロールさせる
+        <div className={cx(fieldStyles.bodyBox, "max-md:pt-14")}>
+          {/* 上余白はデザインのテキスト枠位置（ボックス上端 +26px、行間込みで文字の上端が +30px）に合わせる */}
+          <div className={cx(fieldStyles.bodyScroll, "px-7.5 pt-6.5 pb-7.5 max-md:px-4 max-md:pt-0 max-md:pb-4")}>
+            {body ? (
+              <p className="whitespace-pre-wrap wrap-anywhere">{body}</p>
+            ) : (
+              <p className="text-black30">本文がありません。「Edit」から入力してください。</p>
+            )}
+          </div>
         </div>
       )}
     </EditableField>
