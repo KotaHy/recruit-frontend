@@ -11,8 +11,8 @@
 | ![サイドバー編集モード](./frontend/docs/images/desktop-sidebar-edit.png) | ![タイトル編集](./frontend/docs/images/desktop-title-edit.png) |
 | **本文のバリデーション** | **削除確認ダイアログ** |
 | ![本文のバリデーション](./frontend/docs/images/desktop-body-validation.png) | ![削除確認](./frontend/docs/images/desktop-delete-dialog.png) |
-
-<img src="./frontend/docs/images/mobile.png" alt="モバイル表示" width="280" />
+| **モバイル表示** | **エラー表示（バックエンド API 停止時）** |
+| <img src="./frontend/docs/images/mobile.png" alt="モバイル表示" width="280" /> | ![エラー表示](./frontend/docs/images/desktop-error.png) |
 
 ## 目次
 
