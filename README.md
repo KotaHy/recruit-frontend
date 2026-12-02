@@ -11,8 +11,8 @@
 | ![サイドバー編集モード](./frontend/docs/images/desktop-sidebar-edit.png) | ![タイトル編集](./frontend/docs/images/desktop-title-edit.png) |
 | **本文のバリデーション** | **削除確認ダイアログ** |
 | ![本文のバリデーション](./frontend/docs/images/desktop-body-validation.png) | ![削除確認](./frontend/docs/images/desktop-delete-dialog.png) |
-| **モバイル表示** | **エラー表示（バックエンド API 停止時）** |
-| <img src="./frontend/docs/images/mobile.png" alt="モバイル表示" width="280" /> | ![エラー表示](./frontend/docs/images/desktop-error.png) |
+| **エラー表示（バックエンド API 停止時）**| **モバイル表示** 
+| ![エラー表示](./frontend/docs/images/desktop-error.png) | <img src="./frontend/docs/images/mobile.png" alt="モバイル表示" width="280" />
 
 ## 目次
 
@@ -131,9 +131,6 @@ frontend/src/
       ▼
   サイドバー・メインエリアの Server Component が再描画され、最新データが反映される
 ```
-
-- **API はサーバー側からのみ呼び出しています**。ブラウザからバックエンドへ直接通信しません。
-- **保存処理は Props で受け取ります**。画面の部品は受け取った関数を呼ぶだけなので、テストでは偽の関数に差し替えて確認できます。
 
 ### 2-4. 共通化・コンポーネント化
 
