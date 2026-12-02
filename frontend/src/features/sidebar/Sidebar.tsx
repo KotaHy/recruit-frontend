@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useConfirmLeave } from "@/features/unsaved-changes/UnsavedChangesProvider";
 import { displayTitle } from "@/lib/constants";
 import { routes } from "@/lib/routes";
 import type { ActionResult, ContentSummary } from "@/lib/types";
@@ -27,18 +28,21 @@ export const Sidebar = ({ contents, createAction, deleteAction }: Props) => {
   const [deleteTarget, setDeleteTarget] = useState<ContentSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { confirmLeave } = useConfirmLeave();
 
-  const handleCreate = () => {
-    setError(null);
-    startTransition(async () => {
-      const result = await createAction();
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.push(routes.content(result.data.id));
+  // 作成後は新しいページへ移動するため、編集中の内容があれば先に破棄してよいか確認する
+  const handleCreate = () =>
+    confirmLeave(() => {
+      setError(null);
+      startTransition(async () => {
+        const result = await createAction();
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        router.push(routes.content(result.data.id));
+      });
     });
-  };
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;

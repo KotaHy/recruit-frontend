@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import { useRegisterUnsavedChanges } from "@/features/unsaved-changes/UnsavedChangesProvider";
 import type { ActionResult } from "@/lib/types";
 
 type Options = {
@@ -53,6 +54,9 @@ export const useInlineEdit = ({ value, validate, save }: Options) => {
       }
     });
   };
+
+  // 編集モードの間は、ページ移動の前に確認ダイアログを出す
+  useRegisterUnsavedChanges(isEditing, cancel);
 
   const changeDraft = (next: string) => {
     setDraft(next);

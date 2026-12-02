@@ -106,7 +106,8 @@ frontend/src/
 │   └── layout/               # AppShell, Logo, Footer, Panel
 ├── features/                 # 機能単位のコンポーネント
 │   ├── sidebar/              # SidebarContainer(Server) → Sidebar(Client) → SidebarItem（+ SidebarErrorBoundary, SidebarSkeleton, styles.ts）
-│   └── content/              # ContentView → EditableTitle / EditableBody（+ useInlineEdit, styles.ts）
+│   ├── content/              # ContentView → EditableTitle / EditableBody（+ useInlineEdit, styles.ts）
+│   └── unsaved-changes/      # 編集中にページを移動するときの確認（UnsavedChangesProvider）
 ├── lib/                      # UI 以外のロジック
 │   ├── api/                  # バックエンド API クライアント（server-only）
 │   ├── validation.ts         # バリデーション（クライアント・サーバー共通）
@@ -156,6 +157,7 @@ frontend/src/
 #### 仕様にない部分で追加した機能
 
 - **削除前の確認ダイアログ**: 誤操作による削除を防ぐため（Esc で閉じられる）
+- **編集中にページを移動するときの確認ダイアログ**: タイトル・本文が編集モードのまま、サイドバーのページ・ロゴ・New page から移動しようとすると、編集内容を破棄してよいか確認する
 - **文字数カウンター**: 入力中に `n / 上限` を表示
 - **キーボード操作**: タイトルは `Enter` で保存、本文は `Ctrl(⌘) + Enter` で保存、どちらも `Esc` でキャンセル
 - **変更なしの保存は API を呼ばない**: そのまま表示モードに戻る
@@ -225,7 +227,7 @@ npm run test:e2e
 
 | ファイル（`frontend/e2e/` 配下） | 内容 |
 | --- | --- |
-| `pages.spec.ts`（1440 × 1024） | 一覧表示と先頭ページへの移動、ページ切り替えとハイライト、404 表示、New page での作成、タイトル・本文の編集と保存（再読み込み後も残ること）、バリデーションエラー時に保存不可、Cancel、Ctrl+Enter での保存、確認ダイアログ経由の削除（Cancel / 表示中のページ / 表示中でないページ） |
+| `pages.spec.ts`（1440 × 1024） | 一覧表示と先頭ページへの移動、ページ切り替えとハイライト、404 表示、New page での作成、タイトル・本文の編集と保存（再読み込み後も残ること）、バリデーションエラー時に保存不可、Cancel、Ctrl+Enter での保存、確認ダイアログ経由の削除（Cancel / 表示中のページ / 表示中でないページ）、編集中にページを移動するときの確認（Cancel / Discard / New page で作成したページ / 編集モードでなければ確認しない / New page） |
 | `mobile.spec.ts`（スマートフォン幅） | ハンバーガーメニューでサイドバーを開き、ページを選ぶと閉じること |
 
 > **注意**: E2E テスト後は `data/dev.sqlite` が変更扱いになります。戻す場合は `git checkout data/dev.sqlite` を実行してください。
